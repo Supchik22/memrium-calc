@@ -11,6 +11,7 @@ use chebrium::draw::Align;
 use chebrium::input::{Key, KeyMods};
 use chebrium::retro::{digit_cell, key_body_dark, key_body_with};
 use chebrium::ui::Ui;
+use chebrium::widgets;
 use engine::{format_number, Base, Calc, Done, Fun, Mode, Op};
 use std::path::PathBuf;
 
@@ -508,6 +509,11 @@ impl App for CalcApp {
                 self.hist_off = (self.hist_off - ui.scroll).clamp(0.0, max_off);
             }
             self.hist_off = self.hist_off.clamp(0.0, max_off);
+            // the bar counts from the top, the history from its newest entry at the bottom
+            let mut from_top = max_off - self.hist_off;
+            if widgets::scrollbar(ui, widgets::bar_track(list), total, list[3], &mut from_top) {
+                self.hist_off = (max_off - from_top).clamp(0.0, max_off);
+            }
             ui.d.push_clip(list);
             let mut recall: Option<usize> = None;
             for (i, d) in self.calc.done.iter().enumerate().rev() {
@@ -523,7 +529,7 @@ impl App for CalcApp {
                         recall = Some(i);
                     }
                 }
-                let expr: String = if d.expr.chars().count() > 26 { d.expr.chars().take(25).collect::<String>() + "…" } else { d.expr.clone() };
+                let expr = widgets::fit(ui, &d.expr, 11.5, false, list[2] - 32.0);
                 ui.text_raw(list[0] + list[2] - 16.0, y + 20.0, &expr, 11.5, false, look.key_ink, 0.6, Align::Right);
                 ui.text_raw(list[0] + list[2] - 16.0, y + 44.0, &d.result, 18.0, false, look.key_ink, 1.0, Align::Right);
                 ui.fill([list[0] + 14.0, y + row - 1.0, list[2] - 28.0, 1.0], 0.5, look.key_ink, 0.15);
