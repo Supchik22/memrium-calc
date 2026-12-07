@@ -435,10 +435,8 @@ impl App for CalcApp {
         ui.ink = look.head_ink;
         let head = chrome::titlebar(ui, host, w, "");
         // the mode picker and the View menu button live in the header, beside the window's own buttons
-        let (lp, rp) = match host.appearance.decor {
-            chebrium::theme::Decor::Win11 | chebrium::theme::Decor::Aero => (16.0, 150.0),
-            _ => (96.0, 16.0),
-        };
+        let room = chrome::button_room(host);
+        let (lp, rp) = (if room[0] > 0.0 { room[0] + 4.0 } else { 16.0 }, if room[1] > 0.0 { room[1] + 6.0 } else { 16.0 });
         let btn_w = 34.0;
         let seg_w = (w - lp - rp - btn_w - 12.0).clamp(150.0, 330.0);
         let seg = [lp, (head - 26.0) / 2.0, seg_w, 26.0];
